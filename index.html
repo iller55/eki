@@ -81,7 +81,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 .ride .m{align-self:center;font-size:15px;line-height:1.5;padding-block:6px}
 .dest dl{display:grid;gap:12px}.dest dt{font-weight:800;font-size:14px;color:var(--soft);line-height:1.5}
 .dest dd{max-width:36em}.eat dd{font-size:19px;font-weight:700;line-height:1.6}
-.src{font-size:13px;color:var(--soft)}.maps{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.maps a{font-family:var(--tc);font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:6px;padding:8px 12px}
+.src{font-size:13px;color:var(--soft)}.eat dd.maps{font-size:15px;font-weight:400;line-height:1.3;padding-top:8px}.maps{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.maps a{font-family:var(--tc);font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:6px;padding:8px 12px}
 #live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(min-width:680px){.row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;column-gap:18px}.name .cell{aspect-ratio:1/1.12}.code{width:118px}.code .cell,.stop .cell{font-size:27px}.stop{font-size:14px}.stop .cells{width:76px}
 }
@@ -219,7 +219,38 @@ const MAPS={'海山':[['車站','捷運海山站'],['明德路','土城區明德
 '大坪林':[['車站','捷運大坪林站']],
 '新埔民生':[['車站','捷運新埔民生站'],['四維公園','板橋四維公園']],
 '頭前庄':[['車站','捷運頭前庄站'],['保元宮','新莊保元宮'],['新莊廟街','新莊廟街'],['新月橋','新月橋'],['IKEA','IKEA 新莊店']]},
-mapHtml=s=>(MAPS[s.n]||[]).map(([t,q])=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('');
+gm=a=>(a||[]).map(([t,q])=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(''),mapHtml=s=>gm(MAPS[s.n]),
+// 店。駅名 → [店の名前, Google マップで引く言葉]。記事に名前が出ていて、地図で場所と営業中を確かめた店だけ
+SHOPS={'海山':[['夏記羊肉','夏記羊肉 土城明德路二段'],['兩支北方麵食館','兩支北方麵食館 土城總店'],['阿城鵝肉','阿城鵝肉 土城總店'],['土城芋頭之家','土城芋頭之家']],
+'媽祖田':[['妙儀越式早午餐','妙儀越式早午餐'],['宋文泰式料理','宋文泰式料理 土城']],
+'國華':[['鶯歌夜市臭豆腐','鶯歌夜市臭豆腐 建國路'],['鶯歌彧飯糰','鶯歌彧飯糰']],
+'樹林':[['樹林無名米粉湯','樹林無名米粉湯']],
+'江子翠':[['板橋祖傳筒仔米糕','板橋祖傳筒仔米糕'],['源珍潤餅捲','源珍潤餅捲'],['下港蚵嗲','下港蚵嗲 板橋區大同街24-2號'],['花蓮光復高麗菜煎餅','花蓮光復高麗菜煎餅 板橋店']],
+'後山埤':[['永吉涼麵','永吉涼麵 南港'],['珍好鍋貼','珍好鍋貼'],['阿來甜不辣','阿來甜不辣 南港'],['三角埔仙草','三角埔仙草 後山埤']],
+'中和':[['蕭家下港脆皮臭豆腐','蕭家下港脆皮臭豆腐 中和'],['有一家煎包','有一家煎包 中和'],['中和廟口烤肉攤','中和廟口烤肉攤']],
+'南勢角':[['日發巴拉打','日發巴拉打'],['滇城雲南美食','滇城雲南美食']],
+'永安市場':[['楊家麵食水餃館','楊家麵食水餃館 中和'],['北斗肉圓','北斗肉圓 永和']],
+'幸福':[['眼鏡張','眼鏡張 新莊']],
+'新莊':[['金合和糕餅店','金合和糕餅店 新莊'],['阿瑞官粿店','阿瑞官粿店'],['新莊葉家紅燒肉','新莊葉家紅燒肉']],
+'台北橋':[['五燈獎豬腳飯','五燈獎豬腳魯肉飯 三重區正義北路38號'],['三重牛乳大王','三重牛乳大王']],
+'三重國小':[['北港龍門生炒鴨肉焿','北港龍門生炒鴨肉焿'],['龍門胡椒餅','龍門胡椒餅 三重'],['曾記花枝羹','曾記花枝羹 三重']],
+'蘆洲':[['蘆洲大廟口切仔麵','蘆洲大廟口切仔麵']],
+'頂埔':[['工業區烏醋麵','工業區烏醋麵 土城'],['老地方越南料理','老地方越南料理 土城']],
+'三峽':[['金三峽牛角','金三峽牛角 老街 民權街43號'],['厚道飲食店','厚道飲食店 三峽店'],['山泉水手工豆花','山泉水手工豆花 三峽']],
+'臺北大學':[['在心蛋餅舖','在心蛋餅舖'],['阿爸的客家菜','阿爸的客家菜 三峽']],
+'鶯歌車站':[['鶯歌在地人羊肉','鶯歌在地人羊肉'],['九指快手包子店','九指快手包子店'],['穎村食光','穎村食光']],
+'陶瓷老街':[['阿婆壽司','阿婆壽司 鶯歌'],['古記甜不辣','古記甜不辣鶯歌老街直營店'],['彰鶯肉圓','彰鶯肉圓']],
+'鶯桃福德':[['桃鶯生炒羊肉','桃鶯生炒羊肉']],
+'板新':[['香菇肉粥','無名香菇肉粥 板橋中山路二段79號']],
+'中原':[['洪記特製涼麵','洪記特製涼麵 中和'],['二男小家料理','二男小家料理 中和']],
+'橋和':[['津喜甜不辣','津喜甜不辣 連城店']],
+'景安':[['名珍炭燒烤','名珍炭燒烤 中和'],['川味麵食','川味麵食 中和景平路522號']],
+'景平':[['港都熱炒','港都熱炒 中和']],
+'十四張':[['赤肉胡椒餅','赤肉胡椒餅 新店總店']],
+'大坪林':[['嘉義雞肉飯','嘉義雞肉飯 新店建國路'],['永哥港式點心坊','永哥港式點心坊']],
+'新埔民生':[['阿發羊肉爐','阿發羊肉爐 板橋']],
+'頭前庄':[['阿瑞官粿店','阿瑞官粿店'],['香之味烤鴨','香之味烤鴨 新莊']]},
+shopHtml=s=>SHOPS[s.n]?`<dd class="maps">${gm(SHOPS[s.n])}</dd>`:'';
 const live=new Set();let raf=0;
 class Cell{constructor(p,kan){this.e=document.createElement('span');this.e.className='cell';this.e.innerHTML='<i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>';p.append(this.e);this.i=[...this.e.children];this.b=this.i.map(x=>x.firstChild);this.kan=kan;this.c=' ';this.rest()}
  txt(k,c){this.b[k].textContent=c}
@@ -255,7 +286,7 @@ const show=(g,s)=>{cur[g]=s;const R=rows[g],L=LINES[s.line],t=g*160,d=$('d'+g);
 const zh=s=>`<span lang="zh-Hant">${s}</span>`;
 const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]}方向</small></h2>
 <ol class="ride"><li><span class="p"></span><span class="s">板橋</span></li>${s.ride.map((x,k)=>`<li><span class="l" style="--line:${LINES[x[0]][1]}"></span><span class="m">${LINES[x[0]][0]} ${zh(x[1])}<br>${x[2]}站</span></li><li><span class="p"></span><span class="s">${zh(k<s.ride.length-1?`在${x[3]}轉乘`:`在${s.n}下車`)}</span></li>`).join('')}</ol>
-<dl><div class="eat"><dt>小吃</dt><dd>${s.eat}</dd></div><div><dt>街區</dt><dd>${s.town}</dd></div><div><dt>地圖</dt><dd class="maps">${mapHtml(s)}</dd></div>${s.note?`<div><dt>備註</dt><dd>${s.note}</dd></div>`:''}</dl><p class="src">資料來源: ${srcHtml(s)} (2026.12查閱)</p>`};
+<dl><div class="eat"><dt>小吃</dt><dd>${s.eat}</dd>${shopHtml(s)}</div><div><dt>街區</dt><dd>${s.town}</dd></div><div><dt>地圖</dt><dd class="maps">${mapHtml(s)}</dd></div>${s.note?`<div><dt>備註</dt><dd>${s.note}</dd></div>`:''}</dl><p class="src">資料來源: ${srcHtml(s)} (2026.12查閱)</p>`};
 // 引く
 const pick=(avoid,ban=[])=>{const ok=ST.filter(s=>s.i!==avoid),fresh=ok.filter(s=>!ban.includes(s.i)),lv=fresh.length?fresh:ok;return lv[Math.random()*lv.length|0]};
 const pull=()=>{const was=cur.map(s=>s?.i),a=pick(-1,was),b=pick(a.i,was);show(0,a);show(1,b)};
