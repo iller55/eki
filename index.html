@@ -31,9 +31,8 @@ h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spac
 #snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
 .rig{flex:1;display:grid;gap:14px;grid-template-rows:auto 1fr}
 /* 発着板 */
-#board{background:linear-gradient(#41444a,var(--case) 12%,#26282c);border-radius:10px;padding:clamp(10px,1.5vw,18px);display:grid;gap:clamp(10px,1.4vw,18px);box-shadow:inset 0 1px 0 #6c7078,inset 0 -3px 0 #17181a,0 10px 0 -4px #d9a900}
-.row{display:grid;gap:6px 10px;grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;align-items:center;color:var(--chalk)}
-.row+.row{border-top:2px solid #17181a;box-shadow:0 -1px 0 #55585f;padding-top:clamp(10px,1.4vw,18px);margin-top:0}
+#board{display:grid;gap:14px}
+.row{display:grid;gap:6px 10px;grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;align-items:center;color:var(--chalk);background:linear-gradient(#41444a,var(--case) 12%,#26282c);border-radius:10px;padding:clamp(10px,1.5vw,18px);box-shadow:inset 0 1px 0 #6c7078,inset 0 -3px 0 #17181a,0 10px 0 -4px #d9a900}
 .code{grid-area:code;align-self:end;width:112px;grid-template-columns:repeat(3,1fr)}
 .stop{grid-area:stop;align-self:start;justify-self:end;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700}
 .stop .cells{width:62px;grid-template-columns:repeat(2,1fr)}
@@ -51,8 +50,8 @@ h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spac
 .cell b{position:absolute;inset-inline:0;height:calc(200% + 1px);display:grid;place-items:center;font-weight:inherit}
 .cell i:nth-child(odd) b{top:0}.cell i:nth-child(even) b{bottom:0}
 /* 操作盤 */
-#quad{place-self:center}
-#both{display:block;width:clamp(120px,calc((100dvh - var(--tab) - 405px)*.764),190px);border:0;padding:0;background:none}#both svg{display:block;width:100%;overflow:visible}
+#quad{place-self:center;translate:0 calc(var(--bw)*.1)}
+#top{--bw:clamp(120px,calc((100dvh - var(--tab) - 405px)*.662),190px)}#board{margin-top:calc(var(--bw)*.2545 - 12px)}#both{display:block;width:var(--bw);border:0;padding:0;background:none}#both svg{display:block;width:100%;overflow:visible}
 #both .cap{transition:translate .06s}#both:active .cap{translate:0 7px}
 /* 路線図 */
 #map{overflow:hidden}
@@ -85,19 +84,19 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 #live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(min-width:680px){.row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;column-gap:18px}.name .cell{aspect-ratio:1/1.12}.code{width:118px}.code .cell,.stop .cell{font-size:27px}.stop{font-size:14px}.stop .cells{width:76px}
 }
-@media(min-width:1040px){.rig{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto}
+@media(min-width:1040px){.rig{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto}#board{margin-top:0}#quad{translate:none}
 .row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) 170px;gap:8px 18px}.code{justify-self:end;width:170px}.code .cell{font-size:38px}.stop{font-size:17px}.name .cell{aspect-ratio:1/.82;font-size:16cqw}.roma .cell{aspect-ratio:1/1.12;font-size:4.4cqw}}
 .cell i{height:50%}.cell b{height:200%}.cell i:nth-child(odd){box-shadow:inset 0 -1px 0 #0006}.roma .cell i:nth-child(odd){box-shadow:inset 0 -.5px 0 #0004}@media(max-width:799px){header{gap:8px}h1{font-size:clamp(26px,7.4vw,40px)}}
 </style>
 </head>
 <body>
 <div id="top" class="band">
-<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.2</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
+<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.3</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
 <div class="rig">
 <div id="board"></div>
 <div id="quad">
-<button id="both" aria-label="抽兩站"><svg viewBox="0 0 220 288" aria-hidden="true"><defs><linearGradient id="gd" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#e2b03c"/><stop offset="1" stop-color="#96690f"/></linearGradient><linearGradient id="lq" x2="0" y2="1"><stop offset="0" stop-color="#a51a11"/><stop offset="1" stop-color="#5e0b06"/></linearGradient><radialGradient id="dm" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#ff7366"/><stop offset=".5" stop-color="#e3352a"/><stop offset="1" stop-color="#b01a11"/></radialGradient></defs>
-<rect x="38" y="2" width="144" height="44" rx="5" fill="url(#gd)"/><rect x="43" y="7" width="134" height="34" rx="2.5" fill="#17181a"/><rect x="46.5" y="10.5" width="127" height="27" rx="1.5" fill="none" stroke="#e2b03c" stroke-opacity=".7"/><text x="111.5" y="33" text-anchor="middle" font-size="23" font-weight="800" letter-spacing="7" fill="#ffe08a">抽兩站</text>
+<button id="both" aria-label="抽兩站"><svg viewBox="0 56 220 276" aria-hidden="true"><defs><linearGradient id="gd" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#e2b03c"/><stop offset="1" stop-color="#96690f"/></linearGradient><linearGradient id="lq" x2="0" y2="1"><stop offset="0" stop-color="#a51a11"/><stop offset="1" stop-color="#5e0b06"/></linearGradient><radialGradient id="dm" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#ff7366"/><stop offset=".5" stop-color="#e3352a"/><stop offset="1" stop-color="#b01a11"/></radialGradient></defs>
+<rect x="38" y="284" width="144" height="44" rx="5" fill="url(#gd)"/><rect x="43" y="289" width="134" height="34" rx="2.5" fill="#17181a"/><rect x="46.5" y="292.5" width="127" height="27" rx="1.5" fill="none" stroke="#e2b03c" stroke-opacity=".7"/><text x="111.5" y="315" text-anchor="middle" font-size="23" font-weight="800" letter-spacing="7" fill="#ffe08a">抽兩站</text>
 <g transform="translate(0 56)"><polygon points="207.9,160.6 150.6,217.9 69.4,217.9 12.1,160.6 12.1,79.4 69.4,22.1 150.6,22.1 207.9,79.4" fill="#d9a900"/><polygon points="207.9,150.6 150.6,207.9 69.4,207.9 12.1,150.6 12.1,69.4 69.4,12.1 150.6,12.1 207.9,69.4" fill="url(#gd)"/><polygon points="200.5,147.5 147.5,200.5 72.5,200.5 19.5,147.5 19.5,72.5 72.5,19.5 147.5,19.5 200.5,72.5" fill="url(#lq)"/><polygon points="194.1,144.8 144.8,194.1 75.2,194.1 25.9,144.8 25.9,75.2 75.2,25.9 144.8,25.9 194.1,75.2" fill="none" stroke="url(#gd)" stroke-width="2"/><g fill="#f3cf6a"><circle cx="188.5" cy="142.5" r="3.2"/><circle cx="142.5" cy="188.5" r="3.2"/><circle cx="77.5" cy="188.5" r="3.2"/><circle cx="31.5" cy="142.5" r="3.2"/><circle cx="31.5" cy="77.5" r="3.2"/><circle cx="77.5" cy="31.5" r="3.2"/><circle cx="142.5" cy="31.5" r="3.2"/><circle cx="188.5" cy="77.5" r="3.2"/></g>
 <circle cx="110" cy="110" r="72" fill="#3d0704"/><circle cx="110" cy="116" r="66" fill="#6e0d08"/><g class="cap"><circle cx="110" cy="106" r="66" fill="url(#dm)" stroke="url(#gd)" stroke-width="3"/><path d="M62 88A52 52 0 0 1 158 88" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/></g></g></svg></button>
 </div></div></div>
@@ -324,11 +323,11 @@ class Cell{constructor(p,kan){this.e=document.createElement('span');this.e.class
   if(k!==this.k){if(this.k>=0)this.c=this.q[this.k];this.k=k;this.txt(0,this.q[k]);this.txt(1,this.c);this.txt(2,this.c);this.txt(3,this.q[k])}
   const f=x-k;this.i[2].style.transform=`scaleY(${f<.5?1-2*f*f*2:0})`;this.i[3].style.transform=`scaleY(${f<.5?0:1-(2-2*f)**2})`}}
 const tick=t=>{raf=0;for(const c of[...live])c.step(t);if(live.size){clack(Math.min(.35,live.size/120));raf=requestAnimationFrame(tick)}};
-// 音(最初は切)
-let ac,noise,on=false,last=0;
+// 音(最初から入り。音を出せるのは、最初に押した時から)
+let ac,noise,on=true,last=0;
 const clack=v=>{if(!on||!ac)return;const t=ac.currentTime;if(t-last<.022)return;last=t;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=1500+Math.random()*1900;f.Q.value=1.3;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.4,.035)};
-$('snd').onclick=async()=>{on=!on;if(on)try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}await ac.resume();clack(.6)}catch{on=false}
- $('snd').setAttribute('aria-pressed',on)};
+const arm=async()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}await ac.resume()}catch{on=false;$('snd').setAttribute('aria-pressed',on)}};
+$('snd').onclick=async()=>{on=!on;$('snd').setAttribute('aria-pressed',on);if(on){await arm();clack(.6)}};
 // 板を組む
 const rows=[0,1].map(g=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div class="cells code" aria-hidden="true"></div><div class="cells name" lang="zh-Hant" aria-hidden="true"></div><div class="stop" aria-hidden="true"><div class="cells"></div><span>站</span></div><div class="cells roma" aria-hidden="true"></div>`;$('board').append(r);
  const mk=(q,n,k)=>Array.from({length:n},()=>new Cell(r.querySelector(q),k));return{r,code:mk('.code',3),name:mk('.name',4,1),stop:mk('.stop .cells',2),roma:mk('.roma',15)}});
@@ -356,7 +355,7 @@ const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]
 // 引く
 const pick=(avoid,ban=[])=>{const ok=ST.filter(s=>s.i!==avoid),fresh=ok.filter(s=>!ban.includes(s.i)),lv=fresh.length?fresh:ok;return lv[Math.random()*lv.length|0]};
 const pull=()=>{const was=cur.map(s=>s?.i),a=pick(-1,was),b=pick(a.i,was);show(0,a);show(1,b)};
-$('both').onclick=pull;
+$('both').onclick=()=>{if(on)arm();pull()};
 // 路線図(縦長)。駅は [名前,x,y,文字の位置]。文字の位置がない駅は点だけ、名前のない点は曲がり角
 const tk=(n,x,y,dx,dy)=>n.split(' ').map((m,k)=>[m,x+dx*k,y+dy*k]);
 const NET={
