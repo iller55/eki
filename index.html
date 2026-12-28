@@ -26,6 +26,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highli
 #top{min-height:calc(100dvh - var(--tab));display:flex;flex-direction:column;background:var(--sign);color:var(--onsign);padding-block:clamp(14px,2.4vw,30px) clamp(20px,3vw,40px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,1.8vw,22px)}
 h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:.04em}#ver{margin-left:.7em;font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.55}
+#home{min-height:100dvh;background:var(--sign);color:var(--onsign);padding-block:clamp(14px,2.4vw,30px) calc(clamp(20px,3vw,40px) + env(safe-area-inset-bottom))}#home header{min-height:48px}body.notab{padding-bottom:0}
+.doors{display:grid;gap:14px;margin-top:36px;max-width:40em}.doors button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;border-radius:10px;padding:20px 14px 18px 20px;color:var(--chalk);background:linear-gradient(#41444a,var(--case) 12%,#26282c);box-shadow:inset 0 1px 0 #6c7078,inset 0 -3px 0 #17181a,0 10px 0 -4px #d9a900}.doors button:active{opacity:.72}
+.doors b{display:block;font:800 36px/1.1 var(--tc);letter-spacing:.1em}.doors small{display:block;margin-top:10px;font:700 12px/1 var(--la);letter-spacing:.34em;opacity:.7}.doors svg,.back svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.doors svg{flex:none;opacity:.6}
+.back{flex:none;width:48px;height:48px;margin-left:-11px;border:0;border-radius:8px;background:none;display:grid;place-items:center}#bq{padding-top:clamp(14px,2.4vw,30px)}#bq .back{margin-bottom:10px}
+.bq{gap:0}.bq h2{margin-bottom:14px}.bq details{border-top:1.5px solid var(--rule)}.bq details:last-of-type{border-bottom:1.5px solid var(--rule)}.bq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:16px 0;font:800 24px/1.2 var(--tc);letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent}.bq summary::-webkit-details-marker{display:none}.bq summary svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:rotate .2s}.bq details[open] summary svg{rotate:90deg}.bq .in{display:grid;gap:10px;padding-bottom:24px}.bq h3{font-size:14px;font-weight:800;color:var(--soft);line-height:1.5;margin-top:8px}.bq p,.bq li{max-width:36em;line-height:1.65}.bq ol{display:grid;gap:6px;counter-reset:n}.bq ol li{counter-increment:n;padding-left:1.7em;position:relative}.bq ol li::before{content:counter(n);position:absolute;left:0;top:.28em;width:1.25em;height:1.25em;border-radius:50%;background:var(--ink);color:var(--bg);font:800 13px/1.25em var(--la);text-align:center}.bq b{font-weight:800}.bq table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}.bq td{padding:9px 8px 9px 0;border-top:1px solid var(--rule);vertical-align:top}.bq tr:first-child td{border-top:0}.bq td:first-child{font-family:var(--tc);font-weight:800;white-space:nowrap}.bq td.n{text-align:right;white-space:nowrap;padding-right:0;font-variant-numeric:tabular-nums}.bq td small{display:block;color:var(--soft);font-size:13px}.bq .src{margin-top:18px}
 #snd{flex:none;width:48px;height:48px;margin-right:-7px;border:0;border-radius:8px;background:none;display:grid;place-items:center}
 #snd svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#snd .sp{fill:currentColor}
 #snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
@@ -89,9 +94,13 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 .cell i{height:50%}.cell b{height:200%}.cell i:nth-child(odd){box-shadow:inset 0 -1px 0 #0006}.roma .cell i:nth-child(odd){box-shadow:inset 0 -.5px 0 #0004}@media(max-width:799px){header{gap:8px}h1{font-size:clamp(26px,7.4vw,40px)}}
 </style>
 </head>
-<body>
-<div id="top" class="band">
-<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.4</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
+<body class="notab">
+<div id="home" class="band">
+<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.5</small></h1></header>
+<nav class="doors"><button id="g-draw" lang="zh-Hant"><span><b>抽籤</b><small>DRAW</small></span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></button><button id="g-bq" lang="zh-Hant"><span><b>板橋</b><small>BANQIAO</small></span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></button></nav>
+</div>
+<div id="top" class="band" hidden>
+<header><button class="back" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5 9 16l11 11"/></svg></button><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
 <div class="rig">
 <div id="board"></div>
 <div id="quad">
@@ -104,7 +113,8 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 <section class="band" id="p0" hidden><article class="dest" id="d0"></article></section>
 <section class="band" id="p1" hidden><article class="dest" id="d1"></article></section>
 <div id="map" class="scroll" role="img" aria-label="路線圖" tabindex="0" hidden></div>
-<nav id="tabs"><button id="tt" aria-current="page">抽籤</button><button id="tm">路線圖</button></nav>
+<section class="band" id="bq" hidden><button class="back" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5 9 16l11 11"/></svg></button><article class="dest" id="dbq"></article></section>
+<nav id="tabs" hidden><button id="tt" aria-current="page">抽籤</button><button id="tm">路線圖</button></nav>
 
 <script>
 {
@@ -375,9 +385,61 @@ const mark=()=>{const m=$('map'),off=cur.map((s,g)=>!s||$('d'+g).classList.conta
  let html='';on.forEach(s=>{let a='板橋';s.ride.forEach((l,k)=>{const b=k<s.ride.length-1?l[3]:s.n,[key,L]=Object.entries(NET).find(([q,v])=>q.startsWith(l[0])&&v.some(p=>p[0]===a)&&v.some(p=>p[0]===b)),i=L.findIndex(p=>p[0]===a),j=L.findIndex(p=>p[0]===b),z=i<j?L.slice(i,j+1):L.slice(j,i+1).reverse();
   html+=`<path pathLength="1" style="--line:${hue(key)[1]};${(mark.was||[]).includes(s)?'animation:none':`animation-delay:${k*.7}s`}" d="${pts(z)}"/>`;a=b})});m.querySelector('.go').innerHTML=html;mark.was=on;
 };
+// 板橋の基本情報。札の言葉は Google マップで引いて確かめた物だけ
+{const sec=(t,h)=>`<details><summary lang="zh-Hant">${t}<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></summary><div class="in">${h}</div></details>`,tag=a=>`<p class="maps">${gm(a)}</p>`,h3=t=>`<h3 lang="zh-Hant">${t}</h3>`;
+$('dbq').classList.add('bq');$('dbq').innerHTML=`<h2>${zh('板橋')}<small>BL07・Y16・臺鐵・高鐵</small></h2>`+
+sec('機場',`${h3('去程　17:30 抵達第一航廈')}
+<ol><li>機場捷運の普通車で A18 高鐵桃園へ。19分、35元。毎時 12・27・42・57分発。</li><li>高鐵の北上で 1 駅、板橋へ。11〜13分。自由座 125元、子ども 60元。</li></ol>
+<p>高鐵の桃園発は 18:11、18:20、18:38、19:11、19:20、19:38（2027年1月の土曜の時刻。3月の分は未発表）。最終は 23:40。</p>
+<p><b>環狀線まわり</b>　機場捷運の直達車で A3 新北產業園區へ 26分、115元。環狀線に乗り換えて板橋へ 10分、25元。</p>
+<p><b>台北車站まわり</b>　直達車で A1 台北車站へ 36分、160元。板南線で板橋へ 12分、25元。</p>
+<p><b>巴士 1962</b>（大有巴士）　第一航廈から板橋客運站まで乗り換えなし。160元か 130元（座席の種類で違う）。第一航廈発は 17:20、18:20、20:30、21:25、23:20。</p>
+<p><b>計程車</b>　40分ほど、1,200〜1,400元の見当。</p>
+${h3('回程　11:10 起飛')}
+<p>カウンターは出発の 2時間半前から 45分前まで。11:10 発なら 8:40〜10:25（タイガーエアの公式ページは開けず、2026年8月の旅行記事の数字）。</p>
+<ol><li>板橋から高鐵の南下で桃園へ。12〜13分。板橋発は 7:19、7:46、7:55、8:19、8:29（2027年1月の月曜の時刻）。</li><li>A18 から機場捷運の普通車で A12 第一航廈へ。19分。毎時 02・17・32・47分発。</li></ol>
+<p>例：板橋 7:55 → 桃園 8:07、A18 8:17 → 第一航廈 8:36。1 本あとだと 板橋 8:19、第一航廈 9:06。</p>
+<p><b>巴士 1962</b>　板橋客運站の 6 號月台から。7:00、8:00、9:00 発。</p>`)+
+sec('市區',`<table><tr><td>龍山寺</td><td>板南線で乗り換えなし</td><td class="n">7分<small>25元</small></td></tr>
+<tr><td>西門</td><td>板南線で乗り換えなし</td><td class="n">10分<small>25元</small></td></tr>
+<tr><td>台北車站</td><td>板南線で乗り換えなし</td><td class="n">12分<small>25元</small></td></tr>
+<tr><td>市政府</td><td>板南線で乗り換えなし</td><td class="n">22分<small>35元</small></td></tr>
+<tr><td>中正紀念堂</td><td>西門で松山新店線に乗り換え</td><td class="n">14分<small>30元</small></td></tr>
+<tr><td>東門</td><td>西門と中正紀念堂で乗り換え。永康街の駅</td><td class="n">17分<small>30元</small></td></tr>
+<tr><td>台北101/世貿</td><td>西門と中正紀念堂で乗り換え</td><td class="n">24分<small>35元</small></td></tr>
+<tr><td>劍潭</td><td>西門と中山で乗り換え。士林夜市の駅</td><td class="n">23分<small>35元</small></td></tr>
+<tr><td>松山機場</td><td>西門と南京復興で乗り換え</td><td class="n">27分<small>35元</small></td></tr>
+<tr><td>淡水</td><td>西門と中山で乗り換え</td><td class="n">54分<small>60元</small></td></tr></table>
+<p>分数は電車に乗っている時間。板橋から台北方面は、始発 6:03、終電 0:36。</p>
+${h3('付款')}<p>台北捷運の改札は、クレジットカードのタッチ（Visa・Mastercard・JCB）と Apple Pay で通れる。機場捷運も同じ。高鐵の券売機は現金、カード、Apple Pay。悠遊卡のチャージは捷運の詢問處とコンビニで、100元単位。</p>
+${h3('兒童')}<p>台北捷運は、6歳以上で 115cm 以上なら大人と同じ運賃。高鐵は 12歳未満が半額。臺鐵は 115cm 以上 150cm 未満が半額。</p>`)+
+sec('車站',`${h3('樓層')}<p>臺鐵と高鐵は同じ建物。1F が大廳と臺鐵の售票處、B1 に高鐵の售票處と改札、臺鐵の改札、地下街。月台は B2 と B3。2F は環球購物中心。</p>
+<p>板南線は地下でつながっていて、B1 の北の端が入口。改札は B2、月台は B3。</p>
+<p>環狀線は新站路の別の建物で、改札と月台は 3F。その 1〜2F が板橋客運站。</p>
+${h3('轉乘')}<p>板南線と環狀線は改札の外を歩く。今は 12分、臺鐵・高鐵と環狀線は 8分。道は新站路の地下道か、2F の空橋。東一門の外に新しい出入口を工事中で、2027年にできると 5分と 4分になる。20分以内に入り直せば運賃は続きで計算される。</p>
+${h3('出口')}<table><tr><td>板南線 1</td><td>站前路と新府路の角。公園の脇</td></tr><tr><td>板南線 2</td><td>縣民大道と新府路の角。市内バスの乗り場、遠東百貨</td></tr><tr><td>板南線 3</td><td>站前路。エレベーターあり</td></tr><tr><td>板南線 3A</td><td>新北市政府、大遠百の方</td></tr><tr><td>環狀線 4</td><td>新站路と縣民大道の角</td></tr><tr><td>環狀線 5</td><td>新站路と站前路の角。地下道で大遠百、臺鐵、板南線へ</td></tr></table>
+<p>臺鐵・高鐵の建物の門は、北 1〜3 が站前路、南 1〜3 が縣民大道、西門が新府路、東 1・2 が新站路。</p>
+${h3('置物櫃')}<p>板南線は出口 3A の近くに大 12・小 20、出口 1 の近くに小 74。大は 29 インチ、小は 20 インチが目安。24時間まで。</p>
+<p>臺鐵は北 1 門、南 2 門、新站路と新府路の地下道にある。3時間で 40〜70元。いちばん大きい箱は奥行 60・高さ 90・幅 40cm。駅は 6:00〜24:00。</p>
+${h3('客運站')}<p>6 號月台が機場行きの 1962。10・11 號月台が礁溪・宜蘭・羅東行き（葛瑪蘭客運）。九份行きはここからは出ない。</p>`)+
+sec('購物',`${h3('百貨')}<p><b>環球購物中心</b>　駅の建物の B1・1F・2F。B1 は 10:00〜22:00（朝食の店は 7:30 から）、1F・2F は 11:00〜21:30（土日祝は 22:00 まで）。B1 に松本清、康是美、DAISO、KALDI、墊腳石（本と文具）。1F に日藥本舖。2F に無印良品、ABC-MART、おもちゃの TOY WORLD、外貨両替、ベビーカーの貸し出し。</p>
+<p><b>板橋大遠百</b>　出口 3A か臺鐵の東門から歩いて 3〜5分。11:00〜22:00。B1 に city'super、フードコート、鼎泰豐。3F に UNIQLO と無印良品、5F が子どもの階（LEGO、SANRIO）、7F に HANDS と家電と外貨両替（日本円）、8F に GU、10F が映画館。</p>
+<p><b>遠東百貨 板橋中山店</b>　出口 2 か南 3 門から歩いて 6分。11:00〜22:00。B1 に DAISO と無印良品、8F が子どもの階、9F にニトリ。</p>
+<p>駅の隣の麗寶百貨（映画館の秀泰影城）は 2025年8月に閉店した。</p>
+${tag([['環球購物中心','環球購物中心 板橋車站'],['板橋大遠百','板橋大遠百'],['遠東百貨','遠東百貨 板橋中山店'],['誠品生活新板','誠品生活新板'],['UNIQLO','UNIQLO 板橋大遠百店']])}
+${h3('超市')}<p>大遠百 B1 の city'super は輸入品と土産向き。ふつうのスーパーは全聯で、8:00〜23:00。家樂福は 2026年7月に名前が変わり、大きい店が「萬家福」、小さい店が「樂家康」。</p>
+${tag([['city’super',"city'super 板橋店"],['全聯 公館店','全聯福利中心 板橋公館店'],['全聯 區運店','全聯福利中心 板橋區運店']])}
+${h3('藥妝')}<p>駅の建物の中に松本清（B1）、康是美（B1）、日藥本舖（1F）。屈臣氏は駅の建物には無く、中山路と文化路の店が近い。</p>
+${tag([['松本清','松本清 板橋環球店'],['日藥本舖','日藥本舖 Globalmall板橋車站'],['康是美','康是美 板橋環球'],['屈臣氏 板中','屈臣氏 板中門市'],['屈臣氏 陽明','屈臣氏 陽明門市 板橋']])}
+${h3('便利商店')}<p>駅の B1 に 7-ELEVEN の板鐵門市。ATM と ibon があるのは新板橋門市と縣東門市。コンビニで悠遊卡のチャージと、高鐵の切符の受け取りができる。</p>
+${tag([['7-ELEVEN 板鐵','7-ELEVEN 板鐵門市 縣民大道二段7號'],['7-ELEVEN 板運','7-ELEVEN 板運門市'],['7-ELEVEN 新板橋','7-ELEVEN 新板橋門市'],['7-ELEVEN 縣東','7-ELEVEN 縣東門市'],['全家 雙子店','全家便利商店 板橋雙子店']])}
+${h3('伴手禮')}<p>環球の B1 と 1F に青鳥旅行、亞尼克、美珍香、洪瑞珍。大遠百の B1 に糖村、奇華餅家、天仁の茶。高鐵の B1 に太陽堂老店。</p>
+${h3('其他')}<p>SIM は民族路の中華電信。銀行の窓口は府中路の臺灣銀行で、月〜金の 9:00〜15:30。</p>
+${tag([['墊腳石','墊腳石 板橋車站'],['DAISO','DAISO大創百貨 板橋環球店'],['中華電信','中華電信 板橋服務中心'],['臺灣銀行','臺灣銀行 板橋分行']])}`)+
+`<p class="src">資料來源: 桃園捷運、台灣高鐵、台北捷運、公路局、臺鐵、悠遊卡、環球購物中心、遠東百貨、7-ELEVEN、全聯、中央社、自由時報、聯合報、中時新聞網、NOWnews、食尚玩家 (2026.12查閱)</p>`}
 // ページの切り替え
-const go=q=>{['top','p0','p1','map'].forEach(b=>$(b).hidden=b!==q);[['tt','top'],['tm','map']].forEach(([a,b])=>b===q?$(a).setAttribute('aria-current','page'):$(a).removeAttribute('aria-current'));scrollTo(0,0);if(q==='map'){mark.was=[];mark()}};
-$('tt').onclick=()=>go('top');$('tm').onclick=()=>go('map');
+const DRAW=['top','p0','p1','map'],go=q=>{['home','bq',...DRAW].forEach(b=>$(b).hidden=b!==q);const dr=DRAW.includes(q);$('tabs').hidden=!dr;document.body.classList.toggle('notab',!dr);[['tt','top'],['tm','map']].forEach(([a,b])=>b===q?$(a).setAttribute('aria-current','page'):$(a).removeAttribute('aria-current'));scrollTo(0,0);if(q==='map'){mark.was=[];mark()}};
+$('tt').onclick=()=>go('top');$('tm').onclick=()=>go('map');$('g-draw').onclick=()=>go('top');$('g-bq').onclick=()=>go('bq');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('home'));
 // 開いた時は引かない。更新で読み直した時だけ、引いてあった駅を戻す
 const start=d=>[d?.a,d?.b].forEach((i,g)=>ST[i]?show(g,ST[i]):home(g));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({a:cur[0]?.i,b:cur[1]?.i}));hot?.ready?hot.ready(start):start(hot?.data??{});
