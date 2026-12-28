@@ -88,7 +88,6 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 @media(min-width:1040px){.rig{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto}
 .row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) 170px;gap:8px 18px}.code{justify-self:end;width:170px}.code .cell{font-size:38px}.stop{font-size:17px}.name .cell{aspect-ratio:1/.82;font-size:16cqw}.roma .cell{aspect-ratio:1/1.12;font-size:4.4cqw}}
 .cell i{height:50%}.cell b{height:200%}.cell i:nth-child(odd){box-shadow:inset 0 -1px 0 #0006}.roma .cell i:nth-child(odd){box-shadow:inset 0 -.5px 0 #0004}@media(max-width:799px){header{gap:8px}h1{font-size:clamp(26px,7.4vw,40px)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -156,13 +155,12 @@ const ST=[
 ['Y18','頭前庄','TOUQIANZHUANG',4,[['Y','往新北產業園區',2]],'新莊廟街の入口にあたる保元宮が駅のそば。廟街と新月橋までは歩いて15〜30分。IKEAも近い。','保元宮から5分ほどの、百年続く粿の店の芋粿巧と草仔粿。大漢橋の下の烤鴨','烤鴨の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
 ].map((a,i)=>({i,code:a[0],n:a[1],r:a[2],w:a[3],ride:a[4],town:a[5],eat:a[6],note:a[7],src:a[8],wild:a[9],line:a[0]==='TRA'?'TR':a[0].replace(/\d/g,''),stops:a[4].reduce((s,x)=>s+x[2],0),tr:a[4].length-1}));
 // フラップ
-const DRUM=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',KAN=[...new Set(ST.map(s=>s.n).join(''))],calm=matchMedia('(prefers-reduced-motion:reduce)');
+const DRUM=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',KAN=[...new Set(ST.map(s=>s.n).join(''))];
 const live=new Set();let raf=0;
 class Cell{constructor(p,kan){this.e=document.createElement('span');this.e.className='cell';this.e.innerHTML='<i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>';p.append(this.e);this.i=[...this.e.children];this.b=this.i.map(x=>x.firstChild);this.kan=kan;this.c=' ';this.rest()}
  txt(k,c){this.b[k].textContent=c}
  rest(){this.txt(0,this.c);this.txt(1,this.c);this.i[2].style.transform=this.i[3].style.transform='scaleY(0)'}
- go(to,wait,n,ms){if(calm.matches){this.c=to;this.rest();return}
-  const d=this.kan?KAN:[...DRUM],at=Math.max(0,d.indexOf(to));this.q=[];for(let k=n-1;k>0;k--)this.q.push(d[((at-k)%d.length+d.length)%d.length]);this.q.push(to);this.t0=performance.now()+wait;this.ms=ms;this.k=-1;live.add(this);raf||=requestAnimationFrame(tick)}
+ go(to,wait,n,ms){const d=this.kan?KAN:[...DRUM],at=Math.max(0,d.indexOf(to));this.q=[];for(let k=n-1;k>0;k--)this.q.push(d[((at-k)%d.length+d.length)%d.length]);this.q.push(to);this.t0=performance.now()+wait;this.ms=ms;this.k=-1;live.add(this);raf||=requestAnimationFrame(tick)}
  step(t){const x=(t-this.t0)/this.ms;if(x<0)return;const k=Math.floor(x);
   if(k>=this.q.length){this.c=this.q.at(-1);this.rest();live.delete(this);clack(.5);return}
   if(k!==this.k){if(this.k>=0)this.c=this.q[this.k];this.k=k;this.txt(0,this.q[k]);this.txt(1,this.c);this.txt(2,this.c);this.txt(3,this.q[k])}
@@ -189,7 +187,7 @@ const show=(g,s)=>{cur[g]=s;const R=rows[g],L=LINES[s.line],t=g*160,d=$('d'+g);
  pad(String(s.stops).padStart(2),2).forEach((c,k)=>R.stop[k].go(c,t+k*40,14+k*4,50));
  const nm=[...s.n];pad(s.n,4).forEach((c,k)=>R.name[k].go(c,t,k<nm.length?24+k*7:16,66));
  pad(s.r,15).forEach((c,k)=>R.roma[k].go(c,t+k*22,20+(k*7)%17,56));
- d.classList.add('wait');$('t'+g).classList.add('wait');mark();clearTimeout(timer[g]);timer[g]=setTimeout(()=>{dest(g);$('t'+g).textContent=s.n;$('t'+g).disabled=false;$('t'+g).classList.remove('wait');d.classList.remove('wait');mark();$('live').textContent=cur.map((x,k)=>x?`${x.n} ${x.stops}站`:'').join('、')},calm.matches?0:t+(24+(nm.length-1)*7)*66+80)};
+ d.classList.add('wait');$('t'+g).classList.add('wait');mark();clearTimeout(timer[g]);timer[g]=setTimeout(()=>{dest(g);$('t'+g).textContent=s.n;$('t'+g).disabled=false;$('t'+g).classList.remove('wait');d.classList.remove('wait');mark();$('live').textContent=cur.map((x,k)=>x?`${x.n} ${x.stops}站`:'').join('、')},t+(24+(nm.length-1)*7)*66+80)};
 const zh=s=>`<span lang="zh-Hant">${s}</span>`;
 const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]}方向</small></h2>
 <ol class="ride"><li><span class="p"></span><span class="s">板橋</span></li>${s.ride.map((x,k)=>`<li><span class="l" style="--line:${LINES[x[0]][1]}"></span><span class="m">${LINES[x[0]][0]} ${zh(x[1])}<br>${x[2]}站</span></li><li><span class="p"></span><span class="s">${zh(k<s.ride.length-1?`在${x[3]}轉乘`:`在${s.n}下車`)}</span></li>`).join('')}</ol>
