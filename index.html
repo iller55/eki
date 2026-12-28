@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>陌生車站</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffcd05">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="陌生車站">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--sign:#ffcd05;--onsign:#17181a;--bg:light-dark(#fff,#1f2023);--ink:light-dark(#17181a,#f3f0e6);--soft:light-dark(#5a5b5f,#b5b3ab);--rule:light-dark(#d8d8d4,#45464a);--flap:#1e1f22;--case:#33353a;--chalk:#f7f3e6;
+--ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;--tc:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",var(--ja);--la:"Helvetica Neue",Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{--tab:calc(56px + env(safe-area-inset-bottom));margin:0;padding-bottom:var(--tab);background:var(--bg);color:var(--ink);font:16px/1.7 var(--ja);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #0a6cd6;outline-offset:3px}
+.band{padding-inline:max(16px,calc((100% - 1180px)/2))}
+/* 上:案内サイン */
+#top{min-height:calc(100dvh - var(--tab));display:flex;flex-direction:column;background:var(--sign);color:var(--onsign);padding-block:clamp(14px,2.4vw,30px) clamp(20px,3vw,40px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,1.8vw,22px)}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:.04em}
+#snd{flex:none;width:48px;height:48px;margin-right:-7px;border:0;border-radius:8px;background:none;display:grid;place-items:center}
+#snd svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#snd .sp{fill:currentColor}
+#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+.rig{flex:1;display:grid;gap:14px;grid-template-rows:auto 1fr}
+/* 発着板 */
+#board{background:linear-gradient(#41444a,var(--case) 12%,#26282c);border-radius:10px;padding:clamp(10px,1.5vw,18px);display:grid;gap:clamp(10px,1.4vw,18px);box-shadow:inset 0 1px 0 #6c7078,inset 0 -3px 0 #17181a,0 10px 0 -4px #d9a900}
+.row{display:grid;gap:6px 10px;grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;align-items:center;color:var(--chalk)}
+.row+.row{border-top:2px solid #17181a;box-shadow:0 -1px 0 #55585f;padding-top:clamp(10px,1.4vw,18px);margin-top:0}
+.code{grid-area:code;align-self:end;width:112px;grid-template-columns:repeat(3,1fr)}
+.stop{grid-area:stop;align-self:start;justify-self:end;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700}
+.stop .cells{width:62px;grid-template-columns:repeat(2,1fr)}
+.name{grid-area:name;grid-template-columns:repeat(4,1fr)}
+.roma{grid-area:roma;grid-template-columns:repeat(15,1fr)}
+.cells{display:grid;gap:3px;container-type:inline-size}
+.name .cell{aspect-ratio:1/1.4;font:600 19cqw/1 var(--tc)}
+.roma .cell{aspect-ratio:1/1.3;font:700 4.5cqw/1 var(--la)}
+.code .cell,.stop .cell{aspect-ratio:1/1.4;font:700 23px/1 var(--la)}
+.cell{position:relative;border-radius:max(2px,6%);background:#0c0d0e;overflow:hidden;color:var(--chalk);--f:var(--flap)}
+.code .cell{--f:var(--line,#1e1f22);color:var(--on,var(--chalk));transition:color .2s}
+.cell i{position:absolute;inset-inline:0;height:calc(50% - .5px);overflow:hidden;background:var(--f);font-style:normal}
+.cell i:nth-child(odd){top:0;transform-origin:50% 100%;background-image:linear-gradient(#ffffff17,#ffffff05)}
+.cell i:nth-child(even){bottom:0;transform-origin:50% 0;background-image:linear-gradient(#0000004d,#00000014 40%)}
+.cell b{position:absolute;inset-inline:0;height:calc(200% + 1px);display:grid;place-items:center;font-weight:inherit}
+.cell i:nth-child(odd) b{top:0}.cell i:nth-child(even) b{bottom:0}
+/* 操作盤 */
+#quad{place-self:center}
+#both{display:block;width:clamp(120px,calc((100dvh - var(--tab) - 405px)*.764),190px);border:0;padding:0;background:none}#both svg{display:block;width:100%;overflow:visible}
+#both .cap{transition:translate .06s}#both:active .cap{translate:0 7px}
+/* 路線図 */
+#map{overflow:hidden}
+#map svg{display:block;width:100%;height:calc(100dvh - var(--tab));padding:6px 4px;font:500 11px var(--tc);fill:var(--ink)}
+#map path{fill:none;stroke:var(--line);stroke-linejoin:round;stroke-linecap:round}
+.net path{stroke-width:6;opacity:.42}.go path{stroke-width:10;stroke-dasharray:1 2;animation:run .7s ease-in-out backwards}@keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.net circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.6;opacity:.55}.net text{opacity:.66}.net .in{opacity:1}.net circle.in{stroke-width:2.4}.net text.in{font-weight:700;font-size:15px}.net [data-n=板橋] text{font-size:17px}
+.net .ln{fill:var(--on);font-weight:700;opacity:1}.net rect{fill:var(--line)}
+.v{writing-mode:vertical-rl}
+.net text.hit{font-size:18px;fill:#17181a;stroke:var(--sign);stroke-width:8px;stroke-linejoin:round;paint-order:stroke}.net circle.hit{r:8px;fill:var(--sign);stroke:#17181a;stroke-width:3}
+/* 下:行き先 */
+[hidden]{display:none!important}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#17181a;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{min-height:56px;border:0;border-radius:0;padding:4px 2px;background:none;color:#b5b3ab;font-size:15px;font-weight:700;line-height:1.2;transition:opacity .25s}
+#tabs button[aria-current]{background:var(--sign);color:#17181a}#tabs button.wait{opacity:.35}#tabs button:disabled{cursor:default}
+section{padding-block:clamp(26px,4vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
+.dest{max-width:40em;margin-inline:auto;transition:opacity .25s;display:grid;align-content:start;gap:16px}.dest.wait{opacity:.18}
+.dest h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.dest h2 small{font-size:15px;color:var(--soft);font-weight:700}
+[lang=zh-Hant],button,h2,h3,.stop,.dest small,.ride,dt,.src{font-family:var(--tc)}
+.ride{display:grid;grid-template-columns:22px 1fr;gap:0 12px}
+.ride li{display:contents}
+.ride .p{width:18px;height:18px;border:4px solid var(--ink);border-radius:50%;background:var(--bg);margin:4px 2px}
+.ride .l{width:10px;margin-inline:6px;background:var(--line);min-height:54px;height:100%}
+.ride .s{font-weight:800;font-size:17px;line-height:26px}
+.ride .m{align-self:center;font-size:15px;line-height:1.5;padding-block:6px}
+.dest dl{display:grid;gap:12px}.dest dt{font-weight:800;font-size:14px;color:var(--soft);line-height:1.5}
+.dest dd{max-width:36em}.eat dd{font-size:19px;font-weight:700;line-height:1.6}
+.src{font-size:13px;color:var(--soft)}
+#live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(min-width:680px){.row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;column-gap:18px}.name .cell{aspect-ratio:1/1.12}.code{width:118px}.code .cell,.stop .cell{font-size:27px}.stop{font-size:14px}.stop .cells{width:76px}
+}
+@media(min-width:1040px){.rig{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto}
+.row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) 170px;gap:8px 18px}.code{justify-self:end;width:170px}.code .cell{font-size:38px}.stop{font-size:17px}.name .cell{aspect-ratio:1/.82;font-size:16cqw}.roma .cell{aspect-ratio:1/1.12;font-size:4.4cqw}}
+.cell i{height:50%}.cell b{height:200%}.cell i:nth-child(odd){box-shadow:inset 0 -1px 0 #0006}.roma .cell i:nth-child(odd){box-shadow:inset 0 -.5px 0 #0004}@media(max-width:799px){header{gap:8px}h1{font-size:clamp(26px,7.4vw,40px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="top" class="band">
+<header><h1 lang="zh-Hant">陌生車站</h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
+<div class="rig">
+<div id="board"></div>
+<div id="quad">
+<button id="both" aria-label="抽兩站"><svg viewBox="0 0 220 288" aria-hidden="true"><defs><linearGradient id="gd" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#e2b03c"/><stop offset="1" stop-color="#96690f"/></linearGradient><linearGradient id="lq" x2="0" y2="1"><stop offset="0" stop-color="#a51a11"/><stop offset="1" stop-color="#5e0b06"/></linearGradient><radialGradient id="dm" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#ff7366"/><stop offset=".5" stop-color="#e3352a"/><stop offset="1" stop-color="#b01a11"/></radialGradient></defs>
+<rect x="38" y="2" width="144" height="44" rx="5" fill="url(#gd)"/><rect x="43" y="7" width="134" height="34" rx="2.5" fill="#17181a"/><rect x="46.5" y="10.5" width="127" height="27" rx="1.5" fill="none" stroke="#e2b03c" stroke-opacity=".7"/><text x="111.5" y="33" text-anchor="middle" font-size="23" font-weight="800" letter-spacing="7" fill="#ffe08a">抽兩站</text>
+<g transform="translate(0 56)"><polygon points="207.9,160.6 150.6,217.9 69.4,217.9 12.1,160.6 12.1,79.4 69.4,22.1 150.6,22.1 207.9,79.4" fill="#d9a900"/><polygon points="207.9,150.6 150.6,207.9 69.4,207.9 12.1,150.6 12.1,69.4 69.4,12.1 150.6,12.1 207.9,69.4" fill="url(#gd)"/><polygon points="200.5,147.5 147.5,200.5 72.5,200.5 19.5,147.5 19.5,72.5 72.5,19.5 147.5,19.5 200.5,72.5" fill="url(#lq)"/><polygon points="194.1,144.8 144.8,194.1 75.2,194.1 25.9,144.8 25.9,75.2 75.2,25.9 144.8,25.9 194.1,75.2" fill="none" stroke="url(#gd)" stroke-width="2"/><g fill="#f3cf6a"><circle cx="188.5" cy="142.5" r="3.2"/><circle cx="142.5" cy="188.5" r="3.2"/><circle cx="77.5" cy="188.5" r="3.2"/><circle cx="31.5" cy="142.5" r="3.2"/><circle cx="31.5" cy="77.5" r="3.2"/><circle cx="77.5" cy="31.5" r="3.2"/><circle cx="142.5" cy="31.5" r="3.2"/><circle cx="188.5" cy="77.5" r="3.2"/></g>
+<circle cx="110" cy="110" r="72" fill="#3d0704"/><circle cx="110" cy="116" r="66" fill="#6e0d08"/><g class="cap"><circle cx="110" cy="106" r="66" fill="url(#dm)" stroke="url(#gd)" stroke-width="3"/><path d="M62 88A52 52 0 0 1 158 88" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/></g></g></svg></button>
+</div></div></div>
+<p id="live" aria-live="polite"></p>
+<section class="band" id="p0" hidden><article class="dest" id="d0"></article></section>
+<section class="band" id="p1" hidden><article class="dest" id="d1"></article></section>
+<div id="map" class="scroll" role="img" aria-label="路線圖" tabindex="0" hidden></div>
+<nav id="tabs"><button id="tt" aria-current="page">抽籤</button><button id="t0" class="wait" disabled>　</button><button id="t1" class="wait" disabled>　</button><button id="tm">路線圖</button></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LINES={BL:['板南線','#0070bd','#fff'],O:['中和新蘆線','#f8b61c','#17181a'],Y:['環狀線','#ffdb00','#17181a'],LB:['三鶯線','#79bce8','#17181a'],TR:['台鐵區間車','#7a4a2b','#fff']};
+const TW=['土城・三鶯','樹林','台北','中和・永和','三重・新莊・蘆洲'];
+const Y2=['Y','往新北產業園區',2,'頭前庄'],Y5=['Y','往大坪林',5,'景安'],B6=['BL','往頂埔',6,'頂埔'];
+// [コード,駅名,ローマ字,方面,経路,町,食,注意,出どころ,開拓]
+const ST=[
+['BL04','海山','HAISHAN',0,[['BL','往頂埔',3]],'土城の住宅街。明德路と裕民路に、駅から歩いて5〜7分で着く食べもの屋がある。','岡山式の羊肉、牛肉麺と湯包、ガチョウ肉、タロイモの氷','','食尚玩家'],
+['LB02','媽祖田','MAZUTIAN',0,[B6,['LB','往鶯桃福德',1]],'土城の南の端。大漢溪の左岸に河川敷の公園があって、反対側は山。駅の出入口はひとつだけ。','ベトナム式の朝昼ごはん、タイ料理','','女子學、個人登山紀錄'],
+['LB04','橫溪','HENGXI',0,[B6,['LB','往鶯桃福德',3]],'三峽河の岸と山が見える駅。沿線を紹介する記事を読んでも、町のことはほとんど書かれていない。','情報なし。徒歩10分の食べ歩きをまとめた記事も、すすめる店を挙げていない','','食尚玩家、女子學',1],
+['LB10','國華','GUOHUA',0,[B6,['LB','往鶯桃福德',9]],'焼き物の町、鶯歌の住宅地。陶瓷老街のひとつ先で、鶯歌溪の岸に木棉花の並ぶ道と公園がある。','皮を香ばしく揚げた臭豆腐、おにぎりの飯糰','臭豆腐の店は木〜日の8:00〜17:30だけ。三鶯線は一日券が60元。','風傳媒、食尚玩家'],
+['TRA','浮洲','FUZHOU',1,[['TR','往樹林',1]],'トタン屋根の町工場が並ぶ一帯。芸術大学の裏に、教員住宅を直したアトリエの集落がある。昔の軍人村の家も1棟だけ残っている。大学の門まで歩いて10分ほど。','軍人村の流れをくむ手打ち麺と巻き餅、温州ワンタン、雲南料理','各駅停車の區間車だけが停まる。','微笑台灣'],
+['TRA','樹林','SHULIN',1,[['TR','往樹林',2]],'紅麹で仕込む紅露酒のふるさと。酒の工場は2004年に取り壊された。駅前の茄苳の木2本は、1893年に鉄道が通った時に植えたと伝わる。','駅に近い樹林市場の米粉湯。骨を5時間ほど煮たスープ','米粉湯は6:00〜14:00。','樹林區公所、食尚玩家'],
+['TRA','山佳','SHANJIA',1,[['TR','往樹林以遠',4]],'炭鉱だった町。1928年の木造駅舎が、今の駅の隣に残っている。壁画の路地を抜けると鉄道の公園、鹿角溪までは歩いて10分ほど。','宝くじ屋と同じ建物にある店の、量の多い米苔目','區間車だけが停まる。樹林止まりだと届かない。','微笑台灣、輕旅行'],
+['BL08','新埔','XINPU',2,[['BL','往南港展覽館',1]],'隣の駅。1番出口を出ると、ほぼそのまま新埔市場の中。','わさび味の魚団子、炭火で焼いた牛肉、路地の豆花','市場の開いている時間は未確認。','微笑台灣'],
+['BL09','江子翠','JIANGZICUI',2,[['BL','往南港展覽館',2]],'川を渡れば台北、その手前の住宅街。華江市場と、文聖街や大同街の路地に小さい店が点在している。','筒仔米糕、潤餅、牡蠣を揚げた蚵嗲、キャベツの煎餅','煎餅は14:30に始まって、17:30ごろに売り切れることが多い。','食尚玩家'],
+['BL20','後山埤','HOUSHANPI',2,[['BL','往南港展覽館',13]],'台北の東側。3番出口の向かいから食べもの屋が続く。服の問屋街、五分埔も近い。','涼麺、焼き餃子の鍋貼、甜不辣、仙草','遠いが、乗り換えなしで着く。','輕旅行'],
+['Y12','中和','ZHONGHE',3,[['Y','往大坪林',4]],'中和と永和が始まった場所とされる枋寮の古い通り。今は古い家と年配の人の話にだけ面影が残っている。近くの福和宮は250年を超える廟。','臭豆腐、煎包、豚の腸と牡蠣の麺線、炭火の串焼き','環状線のホームは高架の4階。地下の板南線とは離れている。','LINE TODAY'],
+['O01','南勢角','NANSHIJIAO',3,[Y5,['O','往南勢角',1]],'終点。歩いて10分の華新街は通称ミャンマー街。軒下に料理店とミルクティーの店と食品店が続いて、ビルマ語が聞こえてくる。','その場で延ばして焼くインド式の餅、魚のスープ麺、豆の粉を固めた豌豆粉、ミルクティー','朝の町。6〜7時台に開いて、昼過ぎから16時ごろに閉まる店が多い。','食尚玩家、微笑台灣'],
+['O03','永安市場','YONGAN MARKET',3,[Y5,['O','往迴龍、蘆洲',1]],'駅名どおりの公設市場が1962年からある。売り場は155。反対側はカフェの路地を抜けて、広い四号公園。','市場の肉まん、鶏の酒漬け、町の水餃子とタロイモ入りの肉圓','市場は6:00〜14:00、月曜休み。','UpToGo、食尚玩家'],
+['Y19','幸福','XINGFU',4,[['Y','往新北產業園區',3]],'「黒龍江」と呼ばれた汚れた水路が、水の上を歩ける公園に変わっている。駅から10分ほど。米屋や太鼓作りを描いた路地もある。','福壽街の七面鳥をのせたごはん、滷肉飯、サバヒーのスープ','','食尚玩家、LINE TODAY'],
+['O18','新莊','XINZHUANG',4,[Y2,['O','往迴龍',1]],'川の港で栄えた町。2番出口から5分で廟街。200mほどの間に古い廟が並んで、米市巷や挑水巷と名前のついた細い路地が通っている。','穴のあいた塩味の鹹光餅、草餅の草仔粿、紅燒肉','紅燒肉は土日なら7:00〜12:00。草仔粿の店は月曜休み。夜市の屋台は16時から。','食尚玩家、輕旅行'],
+['O16','先嗇宮','XIANSE TEMPLE',4,[Y2,['O','往南勢角',1]],'農業の神様を祀る、三重でいちばん古い廟がそのまま駅名。駅から歩いてすぐ。脇に東屋と小さい橋の庭があって、歩道のタイルは薬草の絵。','廟のまわりの食べものは、読んだ記事のどれにも載っていない','庭は蚊が多い。','微笑台灣、個人部落格',1],
+['O13','台北橋','TAIPEI BRIDGE',4,[Y2,['O','往南勢角',4]],'橋を渡れば台北、という三重の下町。三和夜市の向かいで、昼から開いている店も多い。','豚足と滷肉飯、揚げ餅の白糖粿、パパイヤミルク','白糖粿の店は木曜休み。','食尚玩家'],
+['O50','三重國小','SANCHONG ELEM',4,[Y2,['O','往南勢角',5,'大橋頭'],['O','往蘆洲',1]],'小学校の名前の駅。3〜5分歩いた龍門路と文化北路に、地元の人がすすめる店が集まっている。','鴨肉のとろみスープ、窯で焼く胡椒餅、イカの羹','鴨と胡椒餅の店は日曜休み。胡椒餅は昼過ぎから。','食尚玩家'],
+['O54','蘆洲','LUZHOU',4,[Y2,['O','往南勢角',5,'大橋頭'],['O','往蘆洲',5]],'終点。切仔麺が生まれた町。湧蓮寺の門前の路地は昼が市場、夕方から夜市に変わる。','湯切りして出す切仔麺と、豚の部位を切って出す黑白切','廟の前の切仔麺は6:00から15:30。','食尚玩家'],
+['BL01','頂埔','DINGPU',0,[['BL','往頂埔',6]],'板南線の終点で、三鶯線の始まり。歩いて10分ほどの所に、デンマークパンを題材にした見学工場がある。','豚の脂と油葱、黒酢で和える白い麺と豚もつのスープ。ベトナムの河粉と春巻き','黒酢の麺の店は6:00〜14:30、日曜休み。ベトナム料理の店は火曜休み。','食尚玩家'],
+['LB03','長壽山','CHANGSHOUSHAN',0,[B6,['LB','往鶯桃福德',2]],'三峽の介壽路ぞいの住宅地。駅の横に三峽の花市。歩いて3分ほどで長壽山歩道の入口。玉皇宮と石段、農村を抜けて、海抜197mの山頂まで片道30分ほど。','情報なし。読んだ記事は、食べものの店を挙げていない','','食尚玩家',1],
+['LB05','龍埔','LONGPU',0,[B6,['LB','往鶯桃福德',4]],'北大特區のとなり。住宅と学校、商業施設がそろっている。歩いて3分ほどの三峽廣行宮は關聖帝君を祀る廟で、参る人が多い。','情報なし。読んだ記事は、食べものの店を挙げていない','','食尚玩家',1],
+['LB06','三峽','SANXIA',0,[B6,['LB','往鶯桃福德',5]],'三峽老街まで歩いて15分ほど。民權街に赤れんがの古い建物が260m続く。250年を超える清水祖師廟もある。','牛の角の形のパン、排骨飯と手作りの米苔目、山の湧き水で作る豆花','','食尚玩家'],
+['LB07','臺北大學','NTPU',0,[B6,['LB','往鶯桃福德',6]],'臺北大學と恩主公醫院の最寄り。三峽老街の側へも歩いて15分ほど。','格子の模様に焼いて紅葱の油飯を包む蛋餅、自家製の漬物で味をつける客家料理','蛋餅の店は9:30〜14:30、火曜休み。駅から歩いて12分ほど。','食尚玩家'],
+['LB08','鶯歌車站','YINGGE STATION',0,[B6,['LB','往鶯桃福德',7]],'出てすぐに新北市美術館。となりの草地に大きい碗や陶器の作品が並び、高さ15mの作品は中の階段で上まで登れる。','羊肉の炒麺と燴飯、宜蘭の老舗の流れをくむ変わり種の包子、予約制の洋食','美術館は月曜休み。包子の店は日・月休み。台鐵の鶯歌駅と乗り換えられる。','食尚玩家'],
+['LB09','陶瓷老街','CERAMICS OLD ST',0,[B6,['LB','往鶯桃福德',8]],'駅を出るとすぐ鶯歌の陶瓷老街。育英街を中心に、赤れんがの通りに焼き物の店と工房が並ぶ。ろくろや絵付けの体験もできる。','24時間開いている店のいなり寿司と茶碗蒸し、黒いたれをかける甜不辣、油で揚げる彰化式の肉圓と四神湯','老街の店は10:00〜20:00。','食尚玩家'],
+['LB11','永吉公園','YONGJI PARK',0,[B6,['LB','往鶯桃福德',10]],'駅から2分の永吉公園は花の名所。春は桜と橙色の炮仗花、初夏は藤と阿勃勒、秋は蒜香藤。「ジャックと豆の木」の遊具にすべり台が3本ある。','情報なし。読んだ記事は、食べものの店を挙げていない','','食尚玩家',1],
+['LB12','鶯桃福德','YINGTAO FUDE',0,[B6,['LB','往鶯桃福德',11]],'三鶯線の終点。桃園市の八德との境。歩いて15分ほどの所に、80ほどの屋台が出る鶯歌龍鳳夜市がある。','沙茶と蒜で炒める羊肉、一人用の羊肉爐。夜市の臭豆腐、揚げ卵の葱油餅、排骨酥','夜市は水・金・土・日の17:00から。羊肉の店も17:00から。','食尚玩家'],
+['Y15','板新','BANXIN',3,[['Y','往大坪林',1]],'板橋のとなり、板新路と中山路の角。民生公園と興隆市場が近く、通勤の人が乗り降りする駅。','夜6時から未明まで開く香菇の肉粥と揚げ豆腐、カレーの定食、夜中まで開く熱炒と居酒屋','肉粥の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y14','中原','ZHONGYUAN',3,[['Y','往大坪林',2]],'歩いて7分ほどで、中和の古蹟、海山神社の跡。そばの員山公園に無料の草すべり場と大きいすべり台がある。駅の近くには中原溝に沿った114mの木の遊歩道。','特製の辣醬をかける涼麺、家庭的な日本料理','涼麺の店は駅から歩いて12分ほど。2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y13','橋和','QIAOHE',3,[['Y','往大坪林',3]],'歩いて4分の所に、立体の恐竜が並ぶ恐竜の園区。コストコまでは歩いて10分ほど。','甜不辣と麺線、桂花の酸梅湯。蒜の効いた鶏のスープ、海鮮の熱炒','甜不辣の店は板南路を南へ歩いて11分ほど、日曜休み。2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y11','景安','JINGAN',3,[['Y','往大坪林',5]],'南山路・景平路・中正路の交わる角に、古くからの四面佛の廟があって、参る人が絶えない。三峽や中壢、空港へ向かう乗り継ぎの駅でもある。','備長炭で焼く串焼き、窯で焼くピザ、四川式の辛い和え麺とワンタン、タイと韓国の料理','和え麺の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y10','景平','JINGPING',3,[['Y','往大坪林',6]],'中和の景平路ぞいの駅。読んだ記事は食べものの話だけで、町のことは書いていない。','四川と広東の料理、重慶小麺、火鍋、熱炒','','WOMENT、上報',1],
+['Y09','秀朗橋','XIULANG BRIDGE',3,[['Y','往大坪林',7]],'秀朗橋のたもとの河川敷に、子ども用の電動カーの練習場がある。レースのコースと、車庫入れや縦列駐車をまねたコースの2つ。','肉そぼろをたっぷりのせて黒酢を効かせた汕頭式の和え麺。路地の牛肉麺、水餃子、滷味','汕頭麺の店は6:30〜16:00、月・火休み。2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y08','十四張','SHISIZHANG',3,[['Y','往大坪林',8]],'歩いて10分ほどで國家人權博物館。警備総部の軍法処だった所で、看守所と法廷がそのまま残っている。','豚肉と青ねぎの胡椒餅。中正路に火鍋、韓国料理、焼肉の店が並ぶ','博物館は火〜日の9:00〜17:00、無料。胡椒餅の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y07','大坪林','DAPINGLIN',3,[['Y','往大坪林',9]],'新店の乗り換え駅。出るとまわりに食堂と小吃の店が並ぶ。','嘉義式の鶏肉飯と揚げた豆包、60種近い港式の点心','鶏肉飯の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y17','新埔民生','XINPU MINSHENG',4,[['Y','往新北產業園區',1]],'板橋の民生路と文化路の角。歩いて10分ほどの四維公園に、大きい獣の形のすべり台と、トンネルや壁登りのついた緑の亀がある。','羊肉爐と羊づくしの料理、肉圓、創作の鉄板焼、朝昼ごはんの店','板南線の新埔へは駅の外を歩いて乗り換える。羊肉爐の店は16:00から、2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+['Y18','頭前庄','TOUQIANZHUANG',4,[['Y','往新北產業園區',2]],'新莊廟街の入口にあたる保元宮が駅のそば。廟街と新月橋までは歩いて15〜30分。IKEAも近い。','保元宮から5分ほどの、百年続く粿の店の芋粿巧と草仔粿。大漢橋の下の烤鴨','烤鴨の店は2020年の記事。今もあるかは未確認。','WOMENT、上報'],
+].map((a,i)=>({i,code:a[0],n:a[1],r:a[2],w:a[3],ride:a[4],town:a[5],eat:a[6],note:a[7],src:a[8],wild:a[9],line:a[0]==='TRA'?'TR':a[0].replace(/\d/g,''),stops:a[4].reduce((s,x)=>s+x[2],0),tr:a[4].length-1}));
+// フラップ
+const DRUM=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',KAN=[...new Set(ST.map(s=>s.n).join(''))],calm=matchMedia('(prefers-reduced-motion:reduce)');
+const live=new Set();let raf=0;
+class Cell{constructor(p,kan){this.e=document.createElement('span');this.e.className='cell';this.e.innerHTML='<i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>';p.append(this.e);this.i=[...this.e.children];this.b=this.i.map(x=>x.firstChild);this.kan=kan;this.c=' ';this.rest()}
+ txt(k,c){this.b[k].textContent=c}
+ rest(){this.txt(0,this.c);this.txt(1,this.c);this.i[2].style.transform=this.i[3].style.transform='scaleY(0)'}
+ go(to,wait,n,ms){if(calm.matches){this.c=to;this.rest();return}
+  const d=this.kan?KAN:[...DRUM],at=Math.max(0,d.indexOf(to));this.q=[];for(let k=n-1;k>0;k--)this.q.push(d[((at-k)%d.length+d.length)%d.length]);this.q.push(to);this.t0=performance.now()+wait;this.ms=ms;this.k=-1;live.add(this);raf||=requestAnimationFrame(tick)}
+ step(t){const x=(t-this.t0)/this.ms;if(x<0)return;const k=Math.floor(x);
+  if(k>=this.q.length){this.c=this.q.at(-1);this.rest();live.delete(this);clack(.5);return}
+  if(k!==this.k){if(this.k>=0)this.c=this.q[this.k];this.k=k;this.txt(0,this.q[k]);this.txt(1,this.c);this.txt(2,this.c);this.txt(3,this.q[k])}
+  const f=x-k;this.i[2].style.transform=`scaleY(${f<.5?1-2*f*f*2:0})`;this.i[3].style.transform=`scaleY(${f<.5?0:1-(2-2*f)**2})`}}
+const tick=t=>{raf=0;for(const c of[...live])c.step(t);if(live.size){clack(Math.min(.35,live.size/120));raf=requestAnimationFrame(tick)}};
+// 音(最初は切)
+let ac,noise,on=false,last=0;
+const clack=v=>{if(!on||!ac)return;const t=ac.currentTime;if(t-last<.022)return;last=t;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=1500+Math.random()*1900;f.Q.value=1.3;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.4,.035)};
+$('snd').onclick=async()=>{on=!on;if(on)try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}await ac.resume();clack(.6)}catch{on=false}
+ $('snd').setAttribute('aria-pressed',on)};
+// 板を組む
+const rows=[0,1].map(g=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div class="cells code" aria-hidden="true"></div><div class="cells name" lang="zh-Hant" aria-hidden="true"></div><div class="stop" aria-hidden="true"><div class="cells"></div><span>站</span></div><div class="cells roma" aria-hidden="true"></div>`;$('board').append(r);
+ const mk=(q,n,k)=>Array.from({length:n},()=>new Cell(r.querySelector(q),k));return{r,code:mk('.code',3),name:mk('.name',4,1),stop:mk('.stop .cells',2),roma:mk('.roma',15)}});
+const pad=(s,n)=>[...s.padEnd(n)].slice(0,n);
+const cur=[null,null],timer=[];
+const fit=(R,len,L)=>{if(R.code.length!==len){R.code.forEach(c=>live.delete(c));const p=R.r.querySelector('.code');p.innerHTML='';p.style.gridTemplateColumns=`repeat(${len},1fr)`;R.code=Array.from({length:len},()=>new Cell(p))}
+ R.r.style.setProperty('--line',L[1]);R.r.style.setProperty('--on',L[2])};
+// 引く前は、見送りの言葉を出しておく（上段 祝你好運、下段 一路順風）
+const HOME=[['祝你好運','GOOD LUCK'],['一路順風','BON VOYAGE']];
+const home=g=>{const R=rows[g];fit(R,3,['','#3a3c40','#fff']);[[R.code,''],[R.stop,''],[R.name,HOME[g][0]],[R.roma,HOME[g][1]]].forEach(([cs,t])=>pad(t,cs.length).forEach((c,i)=>{cs[i].c=c;cs[i].rest()}))};
+const show=(g,s)=>{cur[g]=s;const R=rows[g],L=LINES[s.line],t=g*160,d=$('d'+g);
+ fit(R,s.code.length,L);
+ pad(s.code,R.code.length).forEach((c,k)=>R.code[k].go(c,t+k*30,12+k*3,50));
+ pad(String(s.stops).padStart(2),2).forEach((c,k)=>R.stop[k].go(c,t+k*40,14+k*4,50));
+ const nm=[...s.n];pad(s.n,4).forEach((c,k)=>R.name[k].go(c,t,k<nm.length?24+k*7:16,66));
+ pad(s.r,15).forEach((c,k)=>R.roma[k].go(c,t+k*22,20+(k*7)%17,56));
+ d.classList.add('wait');$('t'+g).classList.add('wait');mark();clearTimeout(timer[g]);timer[g]=setTimeout(()=>{dest(g);$('t'+g).textContent=s.n;$('t'+g).disabled=false;$('t'+g).classList.remove('wait');d.classList.remove('wait');mark();$('live').textContent=cur.map((x,k)=>x?`${x.n} ${x.stops}站`:'').join('、')},calm.matches?0:t+(24+(nm.length-1)*7)*66+80)};
+const zh=s=>`<span lang="zh-Hant">${s}</span>`;
+const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]}方向</small></h2>
+<ol class="ride"><li><span class="p"></span><span class="s">板橋</span></li>${s.ride.map((x,k)=>`<li><span class="l" style="--line:${LINES[x[0]][1]}"></span><span class="m">${LINES[x[0]][0]} ${zh(x[1])}<br>${x[2]}站</span></li><li><span class="p"></span><span class="s">${zh(k<s.ride.length-1?`在${x[3]}轉乘`:`在${s.n}下車`)}</span></li>`).join('')}</ol>
+<dl><div class="eat"><dt>小吃</dt><dd>${s.eat}</dd></div><div><dt>街區</dt><dd>${s.town}</dd></div>${s.note?`<div><dt>備註</dt><dd>${s.note}</dd></div>`:''}</dl><p class="src">資料來源: ${s.src} (2026.12查閱)</p>`};
+// 引く
+const pick=(avoid,ban=[])=>{const ok=ST.filter(s=>s.i!==avoid),fresh=ok.filter(s=>!ban.includes(s.i)),lv=fresh.length?fresh:ok;return lv[Math.random()*lv.length|0]};
+const pull=()=>{const was=cur.map(s=>s?.i),a=pick(-1,was),b=pick(a.i,was);show(0,a);show(1,b)};
+$('both').onclick=pull;
+// 路線図(縦長)。駅は [名前,x,y,文字の位置]。文字の位置がない駅は点だけ、名前のない点は曲がり角
+const tk=(n,x,y,dx,dy)=>n.split(' ').map((m,k)=>[m,x+dx*k,y+dy*k]);
+const NET={
+ BL:[['頂埔',170,455,'r'],['永寧',170,430],['土城',170,410],['海山',170,375,'r'],['亞東醫院',170,340],['府中',170,315],['板橋',170,275,'lb'],['新埔',205,275,'a'],['江子翠',245,275,'a'],...tk('龍山寺 西門 台北車站 善導寺',260,275,15,0),['忠孝新生',320,275],['',350,275],['',362,263],...tk('忠孝復興 忠孝敦化 國父紀念館 市政府 永春',362,250,0,-18),['後山埤',362,150,'vr'],['昆陽',362,122],['南港',362,104],['南港展覽館',362,80,'a']],
+ O:[['迴龍',30,160,'a'],['丹鳳',58,160],['輔大',86,160],['新莊',120,160,'b'],['頭前庄',170,160,'la'],['先嗇宮',212,160,'b'],['三重',236,160],['菜寮',254,160],['台北橋',276,160,'b'],['大橋頭',300,160,'ra'],['',308,160],['',320,172],...tk('民權西路 中山國小 行天宮 松江南京',320,190,0,20),['忠孝新生',320,275],['東門',320,300],['古亭',320,322],['頂溪',320,344],['永安市場',320,385,'r'],['景安',320,425,'lb'],['南勢角',320,470,'l']],
+ O2:[['大橋頭',300,160],['三重國小',278,138,'l'],['三和國中',262,122],['徐匯中學',248,108],['三民高中',234,94],['蘆洲',212,72,'r']],
+ Y:[['新北產業園區',170,40,'r'],['幸福',170,95,'l'],['頭前庄',170,160],['新埔民生',170,218,'l'],['板橋',170,275],['板新',198,303,'r'],['中原',220,325,'r'],['橋和',242,347,'r'],['中和',270,375,'l'],['景安',320,425],['',332,425],['',344,437],['景平',344,452,'r'],['秀朗橋',344,474,'r'],['十四張',344,496,'r'],['大坪林',344,518,'r']],
+ LB:[['頂埔',170,455],['',170,488],['',158,500],['媽祖田',148,500,'d'],['長壽山',134,500,'u'],['橫溪',120,500,'d'],['龍埔',106,500,'u'],['三峽',92,500,'d'],['臺北大學',77,500,'u'],['鶯歌車站',62,500,'d'],['陶瓷老街',48,500,'u'],['國華',35,500,'d'],['永吉公園',22,500,'u'],['鶯桃福德',9,500,'d']],
+ TR:[['板橋',170,275],['浮洲',130,275,'a'],['樹林',94,275,'la'],['',84,275],['',62,297],['南樹林',62,330],['山佳',62,385,'r'],['鶯歌',62,500]]};
+const LN=[['BL',362,38],['O',45,122],['Y',118,40],['LB',200,502],['TR',30,300]],hue=k=>LINES[k[0]==='O'?'O':k];
+const AT={a:[0,-11,'middle'],b:[0,24,'middle'],r:[11,5,'start'],l:[-11,5,'end'],d:[0,12,'start',1],u:[0,-12,'end',1],vr:[17,0,'middle',1],ra:[9,-8,'start'],la:[-9,-8,'end'],rb:[9,17,'start'],lb:[-13,23,'end']};
+const pts=a=>'M'+a.map(p=>p[1]+' '+p[2]).join('L'),inn=new Set(ST.map(s=>s.n)),dots=new Map();
+Object.values(NET).flat().forEach(p=>{if(p[0]&&p[0]!=='鶯歌'&&(!dots.has(p[0])||p[3]))dots.set(p[0],p)});
+$('map').innerHTML=`<svg viewBox="0 14 400 572"><g class="net">${Object.entries(NET).map(([k,a])=>`<path style="--line:${hue(k)[1]}" d="${pts(a)}"/>`).join('')}</g><g class="go"></g><g class="net">${[...dots.values()].map(([n,x,y,p])=>{const c=n==='板橋'||inn.has(n)?'in':'',[a,b,t,v]=AT[p]||[];return`<g data-n="${n}">${n==='板橋'?`<circle class="in" cx="${x}" cy="${y}" r="11" style="stroke-width:4.5"/>`:`<circle class="${c}" cx="${x}" cy="${y}" r="${c?6:p?4:2.6}"/>`}${p?`<text class="${c}${v?' v':''}" x="${x+a}" y="${y+b}" text-anchor="${t}">${n}</text>`:''}</g>`}).join('')}${LN.map(([k,x,y])=>{const t=k==='TR'?'台鐵':hue(k)[0],w=t.length*11+10;return`<g style="--line:${hue(k)[1]};--on:${hue(k)[2]}"><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3"/><text class="ln" x="${x}" y="${y+4}" text-anchor="middle">${t}</text></g>`}).join('')}</g></svg>`;
+const mark=()=>{const m=$('map'),off=cur.map((s,g)=>!s||$('d'+g).classList.contains('wait')),on=cur.filter((s,g)=>!off[g]);
+ m.querySelectorAll('[data-n]').forEach(e=>{const h=on.some(s=>s.n===e.dataset.n);e.querySelectorAll('circle,text').forEach(x=>x.classList.toggle('hit',h));if(h)e.parentNode.append(e)});
+ let html='';on.forEach(s=>{let a='板橋';s.ride.forEach((l,k)=>{const b=k<s.ride.length-1?l[3]:s.n,[key,L]=Object.entries(NET).find(([q,v])=>q.startsWith(l[0])&&v.some(p=>p[0]===a)&&v.some(p=>p[0]===b)),i=L.findIndex(p=>p[0]===a),j=L.findIndex(p=>p[0]===b),z=i<j?L.slice(i,j+1):L.slice(j,i+1).reverse();
+  html+=`<path pathLength="1" style="--line:${hue(key)[1]};${(mark.was||[]).includes(s)?'animation:none':`animation-delay:${k*.7}s`}" d="${pts(z)}"/>`;a=b})});m.querySelector('.go').innerHTML=html;mark.was=on;
+};
+// ページの切り替え
+const PG=[['tt','top'],['t0','p0'],['t1','p1'],['tm','map']];
+PG.forEach(([t,q])=>$(t).onclick=()=>{PG.forEach(([a,b])=>{$(b).hidden=b!==q;$(a).toggleAttribute('aria-current',a===t)});$(t).setAttribute('aria-current','page');scrollTo(0,0);if(q==='map'){mark.was=[];mark()}});
+// 開いた時は引かない。更新で読み直した時だけ、引いてあった駅を戻す
+const start=d=>[d?.a,d?.b].forEach((i,g)=>ST[i]?show(g,ST[i]):home(g));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({a:cur[0]?.i,b:cur[1]?.i}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
