@@ -65,9 +65,9 @@ h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spac
 .net text.hit{font-size:18px;fill:#17181a;stroke:var(--sign);stroke-width:8px;stroke-linejoin:round;paint-order:stroke}.net circle.hit{r:8px;fill:var(--sign);stroke:#17181a;stroke-width:3}.net [data-n=南樹林] text.hit,.net [data-n=三重國小] text.hit{font-size:16px}
 /* 下:行き先 */
 [hidden]{display:none!important}
-#tabs{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#17181a;padding-bottom:env(safe-area-inset-bottom)}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(2,1fr);background:#17181a;padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{min-height:56px;border:0;border-radius:0;padding:4px 2px;background:none;color:#b5b3ab;font-size:15px;font-weight:700;line-height:1.2;transition:opacity .25s}
-#tabs button[aria-current]{background:var(--sign);color:#17181a}#tabs button.wait{opacity:.35}#tabs button:disabled{cursor:default}
+#tabs button[aria-current]{background:var(--sign);color:#17181a}.row.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.row.tap:active{opacity:.72}
 section{padding-block:clamp(26px,4vw,52px)}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 .dest{max-width:40em;margin-inline:auto;transition:opacity .25s;display:grid;align-content:start;gap:16px}.dest.wait{opacity:.18}
@@ -92,7 +92,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 </head>
 <body>
 <div id="top" class="band">
-<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.1</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
+<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.2</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
 <div class="rig">
 <div id="board"></div>
 <div id="quad">
@@ -105,7 +105,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 <section class="band" id="p0" hidden><article class="dest" id="d0"></article></section>
 <section class="band" id="p1" hidden><article class="dest" id="d1"></article></section>
 <div id="map" class="scroll" role="img" aria-label="路線圖" tabindex="0" hidden></div>
-<nav id="tabs"><button id="tt" aria-current="page">抽籤</button><button id="t0" class="wait" disabled>　</button><button id="t1" class="wait" disabled>　</button><button id="tm">路線圖</button></nav>
+<nav id="tabs"><button id="tt" aria-current="page">抽籤</button><button id="tm">路線圖</button></nav>
 
 <script>
 {
@@ -345,7 +345,10 @@ const show=(g,s)=>{cur[g]=s;const R=rows[g],L=LINES[s.line],t=g*160,d=$('d'+g);
  pad(String(s.stops).padStart(2),2).forEach((c,k)=>R.stop[k].go(c,t+k*40,14+k*4,50));
  const nm=[...s.n];pad(s.n,4).forEach((c,k)=>R.name[k].go(c,t,k<nm.length?24+k*7:16,66));
  pad(s.r,15).forEach((c,k)=>R.roma[k].go(c,t+k*22,20+(k*7)%17,56));
- d.classList.add('wait');$('t'+g).classList.add('wait');mark();clearTimeout(timer[g]);timer[g]=setTimeout(()=>{dest(g);$('t'+g).textContent=s.n;$('t'+g).disabled=false;$('t'+g).classList.remove('wait');d.classList.remove('wait');mark();$('live').textContent=cur.map((x,k)=>x?`${x.n} ${x.stops}站`:'').join('、')},t+(24+(nm.length-1)*7)*66+80)};
+ d.classList.add('wait');tap(g,0);mark();clearTimeout(timer[g]);timer[g]=setTimeout(()=>{dest(g);tap(g,s.n);d.classList.remove('wait');mark();$('live').textContent=cur.map((x,k)=>x?`${x.n} ${x.stops}站`:'').join('、')},t+(24+(nm.length-1)*7)*66+80)};
+// 盤の駅名の段を押すと、その駅のページへ
+const tap=(g,n)=>{const r=rows[g].r;r.classList.toggle('tap',!!n);n?(r.setAttribute('role','button'),r.tabIndex=0,r.setAttribute('aria-label',n)):['role','tabindex','aria-label'].forEach(a=>r.removeAttribute(a))};
+rows.forEach((R,g)=>{R.r.onclick=()=>{if(R.r.classList.contains('tap'))go('p'+g)};R.r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();R.r.click()}}});
 const zh=s=>`<span lang="zh-Hant">${s}</span>`;
 const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]}方向</small></h2>
 <ol class="ride"><li><span class="p"></span><span class="s">板橋</span></li>${s.ride.map((x,k)=>`<li><span class="l" style="--line:${LINES[x[0]][1]}"></span><span class="m">${LINES[x[0]][0]} ${zh(x[1])}<br>${x[2]}站</span></li><li><span class="p"></span><span class="s">${zh(k<s.ride.length-1?`在${x[3]}轉乘`:`在${s.n}下車`)}</span></li>`).join('')}</ol>
@@ -374,8 +377,8 @@ const mark=()=>{const m=$('map'),off=cur.map((s,g)=>!s||$('d'+g).classList.conta
   html+=`<path pathLength="1" style="--line:${hue(key)[1]};${(mark.was||[]).includes(s)?'animation:none':`animation-delay:${k*.7}s`}" d="${pts(z)}"/>`;a=b})});m.querySelector('.go').innerHTML=html;mark.was=on;
 };
 // ページの切り替え
-const PG=[['tt','top'],['t0','p0'],['t1','p1'],['tm','map']];
-PG.forEach(([t,q])=>$(t).onclick=()=>{PG.forEach(([a,b])=>{$(b).hidden=b!==q;$(a).toggleAttribute('aria-current',a===t)});$(t).setAttribute('aria-current','page');scrollTo(0,0);if(q==='map'){mark.was=[];mark()}});
+const go=q=>{['top','p0','p1','map'].forEach(b=>$(b).hidden=b!==q);[['tt','top'],['tm','map']].forEach(([a,b])=>b===q?$(a).setAttribute('aria-current','page'):$(a).removeAttribute('aria-current'));scrollTo(0,0);if(q==='map'){mark.was=[];mark()}};
+$('tt').onclick=()=>go('top');$('tm').onclick=()=>go('map');
 // 開いた時は引かない。更新で読み直した時だけ、引いてあった駅を戻す
 const start=d=>[d?.a,d?.b].forEach((i,g)=>ST[i]?show(g,ST[i]):home(g));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({a:cur[0]?.i,b:cur[1]?.i}));hot?.ready?hot.ready(start):start(hot?.data??{});
