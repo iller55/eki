@@ -81,7 +81,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 .ride .m{align-self:center;font-size:15px;line-height:1.5;padding-block:6px}
 .dest dl{display:grid;gap:12px}.dest dt{font-weight:800;font-size:14px;color:var(--soft);line-height:1.5}
 .dest dd{max-width:36em}.eat dd{font-size:19px;font-weight:700;line-height:1.6}
-.src{font-size:13px;color:var(--soft)}.src{line-height:2.1}.src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.src{font-size:13px;color:var(--soft)}.maps{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.maps a{font-family:var(--tc);font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;border:1.5px solid var(--ink);border-radius:6px;padding:8px 12px}
 #live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(min-width:680px){.row{grid-template:"name code" auto "name stop" auto "roma roma" auto/minmax(0,1fr) auto;column-gap:18px}.name .cell{aspect-ratio:1/1.12}.code{width:118px}.code .cell,.stop .cell{font-size:27px}.stop{font-size:14px}.stop .cells{width:76px}
 }
@@ -178,9 +178,48 @@ SRC={'頂埔':SY,'海山':[['食尚玩家',F+'hot/341924']],
 '台北橋':[['食尚玩家',F+'food/341899'],['食尚玩家',F+'amp/food/319308'],['食尚玩家',F+'pack/341667']],
 '三重國小':[['食尚玩家',F+'amp/food/319308'],['食尚玩家',F+'pack/341667']],
 '蘆洲':[['食尚玩家',F+'pack/358052']]},
-// 同じ媒体が2本以上ある時は番号を付ける
-srcHtml=s=>{const a=SRC[s.n]||(s.line==='LB'?SY:s.line==='Y'?YL:null);if(!a)return s.src;const n={},k={};a.forEach(x=>n[x[0]]=(n[x[0]]||0)+1);
- return a.map(([m,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${m}${n[m]>1?' '+(k[m]=(k[m]||0)+1):''}</a>`).join('、')};
+// 画面には媒体の名前だけを出す（記事の URL は出どころの控え）
+srcHtml=s=>{const a=SRC[s.n]||(s.line==='LB'?SY:s.line==='Y'?YL:null);return a?[...new Set(a.map(x=>x[0]))].join('、'):s.src};
+// 地圖。駅名 → [表示, Google マップで引く言葉]。1 つ目は駅そのもの。引いて行き先を確かめた言葉だけを入れる
+const MAPS={'海山':[['車站','捷運海山站'],['明德路','土城區明德路一段'],['裕民路','土城區裕民路']],
+'媽祖田':[['車站','捷運媽祖田站']],
+'橫溪':[['車站','捷運橫溪站']],
+'國華':[['車站','捷運國華站 鶯歌'],['國華公園','鶯歌 國華公園']],
+'浮洲':[['車站','浮洲火車站'],['藝術聚落','臺藝大藝術聚落'],['親民公園','浮洲親民公園'],['臺藝大','國立臺灣藝術大學']],
+'樹林':[['車站','樹林火車站']],
+'山佳':[['車站','山佳火車站'],['鐵道公園','山佳鐵道地景公園'],['鹿角溪','鹿角溪人工濕地']],
+'新埔':[['車站','捷運新埔站'],['新埔市場','新埔市場 板橋']],
+'江子翠':[['車站','捷運江子翠站'],['華江市場','華江市場 板橋'],['文聖街','板橋區文聖街'],['大同街','板橋區大同街']],
+'後山埤':[['車站','捷運後山埤站'],['五分埔','五分埔商圈']],
+'中和':[['車站','捷運中和站'],['枋寮老街','枋寮老街 中和'],['福和宮','中和福和宮']],
+'南勢角':[['車站','捷運南勢角站'],['華新街','華新街 緬甸街 中和']],
+'永安市場':[['車站','捷運永安市場站'],['永安市場','永和區永安公有零售市場'],['四號公園','中和四號公園']],
+'幸福':[['車站','捷運幸福站 新莊'],['中港大排','新莊中港大排'],['福壽街','新莊區福壽街']],
+'新莊':[['車站','捷運新莊站'],['新莊廟街','新莊廟街']],
+'先嗇宮':[['車站','捷運先嗇宮站'],['先嗇宮','三重先嗇宮']],
+'台北橋':[['車站','捷運台北橋站'],['三和夜市','三和夜市']],
+'三重國小':[['車站','捷運三重國小站'],['龍門路','三重區龍門路'],['文化北路','三重區文化北路']],
+'蘆洲':[['車站','捷運蘆洲站'],['湧蓮寺','蘆洲湧蓮寺'],['廟口夜市','蘆洲廟口夜市']],
+'頂埔':[['車站','捷運頂埔站'],['丹麥麵包莊園','聖瑪莉丹麥麵包莊園']],
+'長壽山':[['車站','捷運長壽山站 三峽'],['三峽花市','三峽花市'],['長壽山步道','三峽 長壽山步道']],
+'龍埔':[['車站','捷運龍埔站 三峽'],['廣行宮','三峽廣行宮']],
+'三峽':[['車站','捷運三峽站'],['三峽老街','三峽老街'],['清水祖師廟','三峽清水祖師廟']],
+'臺北大學':[['車站','捷運臺北大學站'],['臺北大學','國立臺北大學 三峽校區'],['恩主公醫院','恩主公醫院']],
+'鶯歌車站':[['車站','捷運鶯歌車站 三鶯線'],['新北市美術館','新北市美術館']],
+'陶瓷老街':[['車站','捷運陶瓷老街站'],['鶯歌陶瓷老街','鶯歌陶瓷老街'],['育英街','鶯歌區育英街']],
+'永吉公園':[['車站','捷運永吉公園站'],['永吉公園','鶯歌永吉公園']],
+'鶯桃福德':[['車站','捷運鶯桃福德站'],['龍鳳夜市','鶯歌龍鳳夜市']],
+'板新':[['車站','捷運板新站'],['民生公園','民生公園 板橋'],['興隆市場','興隆市場 板橋']],
+'中原':[['車站','捷運中原站 中和'],['海山神社殘蹟','海山神社殘蹟'],['員山公園','員山公園 中和'],['中原溝','中原溝 木棧道 中和']],
+'橋和':[['車站','捷運橋和站'],['恐龍園區','中和 恐龍園區'],['好市多','好市多中和店']],
+'景安':[['車站','捷運景安站'],['四面佛','景安 四面佛']],
+'景平':[['車站','捷運景平站']],
+'秀朗橋':[['車站','捷運秀朗橋站'],['兒童超跑園區','秀朗橋兒童超跑園區']],
+'十四張':[['車站','捷運十四張站'],['人權博物館','國家人權博物館 白色恐怖景美紀念園區']],
+'大坪林':[['車站','捷運大坪林站']],
+'新埔民生':[['車站','捷運新埔民生站'],['四維公園','板橋四維公園']],
+'頭前庄':[['車站','捷運頭前庄站'],['保元宮','新莊保元宮'],['新莊廟街','新莊廟街'],['新月橋','新月橋'],['IKEA','IKEA 新莊店']]},
+mapHtml=s=>(MAPS[s.n]||[]).map(([t,q])=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('');
 const live=new Set();let raf=0;
 class Cell{constructor(p,kan){this.e=document.createElement('span');this.e.className='cell';this.e.innerHTML='<i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>';p.append(this.e);this.i=[...this.e.children];this.b=this.i.map(x=>x.firstChild);this.kan=kan;this.c=' ';this.rest()}
  txt(k,c){this.b[k].textContent=c}
@@ -216,7 +255,7 @@ const show=(g,s)=>{cur[g]=s;const R=rows[g],L=LINES[s.line],t=g*160,d=$('d'+g);
 const zh=s=>`<span lang="zh-Hant">${s}</span>`;
 const dest=g=>{const s=cur[g];$('d'+g).innerHTML=`<h2>${zh(s.n)}<small>${TW[s.w]}方向</small></h2>
 <ol class="ride"><li><span class="p"></span><span class="s">板橋</span></li>${s.ride.map((x,k)=>`<li><span class="l" style="--line:${LINES[x[0]][1]}"></span><span class="m">${LINES[x[0]][0]} ${zh(x[1])}<br>${x[2]}站</span></li><li><span class="p"></span><span class="s">${zh(k<s.ride.length-1?`在${x[3]}轉乘`:`在${s.n}下車`)}</span></li>`).join('')}</ol>
-<dl><div class="eat"><dt>小吃</dt><dd>${s.eat}</dd></div><div><dt>街區</dt><dd>${s.town}</dd></div>${s.note?`<div><dt>備註</dt><dd>${s.note}</dd></div>`:''}</dl><p class="src">資料來源: ${srcHtml(s)} (2026.12查閱)</p>`};
+<dl><div class="eat"><dt>小吃</dt><dd>${s.eat}</dd></div><div><dt>街區</dt><dd>${s.town}</dd></div><div><dt>地圖</dt><dd class="maps">${mapHtml(s)}</dd></div>${s.note?`<div><dt>備註</dt><dd>${s.note}</dd></div>`:''}</dl><p class="src">資料來源: ${srcHtml(s)} (2026.12查閱)</p>`};
 // 引く
 const pick=(avoid,ban=[])=>{const ok=ST.filter(s=>s.i!==avoid),fresh=ok.filter(s=>!ban.includes(s.i)),lv=fresh.length?fresh:ok;return lv[Math.random()*lv.length|0]};
 const pull=()=>{const was=cur.map(s=>s?.i),a=pick(-1,was),b=pick(a.i,was);show(0,a);show(1,b)};
