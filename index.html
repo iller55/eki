@@ -25,7 +25,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highli
 /* 上:案内サイン */
 #top{min-height:calc(100dvh - var(--tab));display:flex;flex-direction:column;background:var(--sign);color:var(--onsign);padding-block:clamp(14px,2.4vw,30px) clamp(20px,3vw,40px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,1.8vw,22px)}
-h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:.04em}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:.04em}#ver{margin-left:.7em;font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.55}
 #snd{flex:none;width:48px;height:48px;margin-right:-7px;border:0;border-radius:8px;background:none;display:grid;place-items:center}
 #snd svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#snd .sp{fill:currentColor}
 #snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
@@ -92,7 +92,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800}
 </head>
 <body>
 <div id="top" class="band">
-<header><h1 lang="zh-Hant">陌生車站</h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
+<header><h1 lang="zh-Hant">陌生車站<small id="ver">v1.1</small></h1><button id="snd" aria-label="パタパタ音" title="翻牌聲" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="sp" d="M3 12h6l8-7v22l-8-7H3z"/><path class="off" d="M21.5 12.5l7 7m0-7l-7 7"/><path class="on" d="M21 11.5a6.5 6.5 0 010 9M24.7 7.5a12 12 0 010 17"/></svg></button></header>
 <div class="rig">
 <div id="board"></div>
 <div id="quad">
